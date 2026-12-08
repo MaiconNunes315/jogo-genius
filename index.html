@@ -1,39 +1,89 @@
-
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game - Genius</title>
-    <link href="./style.css" rel="stylesheet" type="text/css">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Genius: jogo de memória de cores e sons. Repita a sequência e bata o seu recorde.">
+  <meta name="theme-color" content="#0a0b10">
+  <title>Genius — jogo de memória</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 1A15 15 0 0 0 1 15h14z' fill='%2321c46b'/%3E%3Cpath d='M17 1a15 15 0 0 1 14 14H17z' fill='%23ff3d4f'/%3E%3Cpath d='M1 17a15 15 0 0 0 14 14V17z' fill='%23ffc928'/%3E%3Cpath d='M31 17a15 15 0 0 1-14 14V17z' fill='%232f7bff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-
-<section class="page1" onload="background()">
-    <img width="30%" src="./capa-unscreen.gif">
-    <button class="play" onclick="playGame()">Iniciar jogo</button>
-</section>
-
-
-
-    <div class="main-game">
-        
-        <div class="circle">
-            <p id="score">Pontuação:</p>
+<body data-lit="">
+  <div class="app">
+    <header class="hud">
+      <h1 class="brand" aria-label="Genius">
+        <span>G</span><span>E</span><span>N</span><span>I</span><span>U</span><span>S</span>
+      </h1>
+      <dl class="stats">
+        <div class="stat">
+          <dt>Rodada</dt>
+          <dd id="round">–</dd>
         </div>
-
-        <div class="genius">
-            
-            <div class="blue" onclick="clickb(3)"></div>
-            <div class="yellow" onclick="clickb(2)"></div>
-            <div class="red" onclick="clickb(1)"></div>
-            <div class="green" onclick="clickb(0)"></div>
-            
+        <div class="stat">
+          <dt>Recorde</dt>
+          <dd id="best">0</dd>
         </div>
-        
-    </div>
-    <script type="text/javascript" src="./script.js"></script>
-    
+      </dl>
+      <button class="icon-btn" id="mute" type="button" aria-pressed="false" title="Som (M)">
+        <svg class="icon icon--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+        <svg class="icon icon--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>
+        <span class="sr-only">Som</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <div class="board" id="board" data-phase="idle">
+        <button class="pad pad--green" type="button" data-color="0" aria-label="Verde (tecla Q ou 1)"><kbd>Q</kbd></button>
+        <button class="pad pad--red" type="button" data-color="1" aria-label="Vermelho (tecla W ou 2)"><kbd>W</kbd></button>
+        <button class="pad pad--yellow" type="button" data-color="2" aria-label="Amarelo (tecla A ou 3)"><kbd>A</kbd></button>
+        <button class="pad pad--blue" type="button" data-color="3" aria-label="Azul (tecla S ou 4)"><kbd>S</kbd></button>
+        <div class="hub" aria-hidden="true">
+          <span class="hub__label">pontos</span>
+          <span class="hub__value" id="score">0</span>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Pronto para começar</p>
+    </main>
+
+    <section class="screen" id="screen-start" aria-labelledby="start-title">
+      <div class="panel">
+        <p class="eyebrow">jogo de memória</p>
+        <h2 class="title" id="start-title">
+          <span>G</span><span>E</span><span>N</span><span>I</span><span>U</span><span>S</span>
+        </h2>
+        <p class="lead">Observe a sequência de luzes e sons. Repita na mesma ordem. A cada rodada, uma cor a mais — e mais rápido.</p>
+        <button class="cta" id="play" type="button">Jogar</button>
+        <p class="hint">
+          <kbd>Enter</kbd> para começar · <kbd>Q</kbd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd> ou <kbd>1</kbd>–<kbd>4</kbd> para jogar · <kbd>M</kbd> som
+        </p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over" aria-labelledby="over-title" hidden>
+      <div class="panel">
+        <p class="eyebrow">sequência quebrada</p>
+        <h2 class="title title--small" id="over-title">Fim de jogo</h2>
+        <div class="result">
+          <div>
+            <span class="result__label">Pontos</span>
+            <span class="result__value" id="over-score">0</span>
+          </div>
+          <div>
+            <span class="result__label">Recorde</span>
+            <span class="result__value" id="over-best">0</span>
+          </div>
+        </div>
+        <p class="badge" id="new-best" hidden>Novo recorde!</p>
+        <button class="cta" id="again" type="button">Jogar de novo</button>
+        <p class="hint"><kbd>Enter</kbd> para recomeçar</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
+</html>
